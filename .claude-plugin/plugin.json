@@ -1,0 +1,13 @@
+{
+  "name": "analyse-pr",
+  "version": "1.0.0",
+  "description": "Explain a PR to an engineer new to the repo: domain concepts, the generic problem, why this repo needed it, and a before/after walkthrough. A teaching skill, not a review.",
+  "author": {
+    "name": "Rachit Srivastava",
+    "url": "https://github.com/21Rachit"
+  },
+  "repository": "https://github.com/21Rachit/analyse-pr-skill",
+  "license": "MIT",
+  "keywords": ["pull-request", "pr", "onboarding", "code-explanation", "skills"],
+  "skills": ["./skills/analyse-pr"]
+}

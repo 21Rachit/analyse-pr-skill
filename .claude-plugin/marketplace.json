@@ -1,0 +1,17 @@
+{
+  "name": "analyse-pr-marketplace",
+  "owner": {
+    "name": "Rachit Srivastava",
+    "url": "https://github.com/21Rachit"
+  },
+  "description": "Marketplace for the analyse-pr skill.",
+  "plugins": [
+    {
+      "name": "analyse-pr",
+      "source": "./",
+      "description": "Explain a PR to a new engineer as a mentor-style teaching document. Not a review.",
+      "category": "productivity",
+      "keywords": ["pull-request", "onboarding", "code-explanation"]
+    }
+  ]
+}
