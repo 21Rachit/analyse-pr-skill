@@ -34,7 +34,7 @@ understand it, not just read it.
 - **Sound like the tech lead, in every bullet.** The voice must be audible in
   the sentences themselves, not just implied:
   - Address the reader as "you" and the team as "we" ("we never let a
-    default value stop DNS", "when you open the service folder").
+    default value block a request", "when you open the service folder").
   - Frame points as advice from experience: "the thing to notice here is",
     "the reason we do it this way is", "a trap people fall into is",
     "if you remember one thing from this, make it".
@@ -56,13 +56,16 @@ understand it, not just read it.
 - **Top-down.** Start with the big picture, then open each layer one at a
   time. Never use a term before it has been explained.
 - **Parent concept first.** Before a specific concept, explain the general
-  one it belongs to, each with a small example. For example: what a DNS
-  forwarder is and why a server uses one, then what makes a forwarder a
-  "default" one.
+  one it belongs to, each with a small example. For example: what an HTTP
+  cache is and why a server uses one, then what makes a cache entry
+  "stale".
 - **Explain the domain, not general programming.** Skip what a mutex, queue,
   or foreign key is. Explain everything specific to this repository or its
-  domain: local names (CQ, CDS, NIOS, NAPI, overlay, upstream, downstream),
-  module boundaries, and why a pattern exists here.
+  domain: the local names and abbreviations you find by reading the code and
+  docs, module boundaries, and why a pattern exists here. Take every term from
+  the repository itself. Never import vocabulary from another project, and if
+  you cannot find what a name means in the code or docs, say so rather than
+  guess.
 - **Factual.** No praise or criticism of the PR or its author.
 
 ## Establish the target
@@ -77,6 +80,39 @@ understand it, not just read it.
   `gh pr diff`, and `git show <sha>:<path>` after
   `git fetch origin pull/<n>/head`.
 - Explain the net diff. Use commit boundaries only as a hint for grouping.
+
+### When the PR cannot be read
+
+Never explain a PR from its title or description alone. If you cannot read
+the actual diff, stop and say so. Handle each case this way:
+
+| Situation | What to do |
+|---|---|
+| `gh` is not installed or not logged in | Say so, and ask for a local branch or a diff file. Do not guess the changes. |
+| The repository is private or the PR is not found | Report that access failed and which PR you tried. Offer the local `base...HEAD` diff instead. |
+| The head branch or fork is gone | Try `git fetch origin pull/<n>/head`. If that fails, ask for the diff. |
+| The diff is empty | Say the PR has no changes and stop. |
+| Part of the diff could not be read (binary, generated, or too large) | Explain what you did read and list what you skipped. |
+
+Any gap in what you read goes into section 6 under "Deployment and testing",
+so the reader knows what the explanation does not cover.
+
+## Choose the size of the document
+
+Match the document to the change. Decide after reading the diff, and state
+the tier in the at-a-glance table as a row named *Depth*.
+
+| Tier | When | What to write |
+|---|---|---|
+| Short | Typo, comment, formatting, or a dependency or version bump, roughly 15 changed lines or fewer with no behavior change | The title, table and summary blockquote, then 3 to 5 plain bullets saying what changed and why. No expanders, no glossary. |
+| Standard | A behavior change touching up to about 10 files | The full six-section document described below. |
+| Large | More than about 10 files, or more than about 800 changed lines | The full document, but group changes by component, and say in section 6 which files you read closely and which you only skimmed. |
+
+- Never pad a Short document to reach a count. The "exactly 3 bullets" rule
+  below applies to the Standard and Large tiers only.
+- If a PR looks small but changes behavior (for example a one-line change to a
+  default or a condition), use Standard.
+- The sections below describe the Standard and Large documents.
 
 ## Gather context
 
@@ -114,7 +150,7 @@ notes. Apply all of the following.
 - Number the sections (`## 1. Concepts you need first`, and so on) and
   separate them with a horizontal rule (`---`).
 - Inside a section, use `###` sub-headings with clear, neutral names (for
-  example "Default forwarders" or "What exists today"). Never use playful or
+  example "Default values" or "What exists today"). Never use playful or
   informal headings.
 - **Collapsible sub-sections.** Every `###` sub-section is wrapped in a
   collapsed-by-default expander, so the reader opens only what they need.
@@ -240,21 +276,23 @@ icons. Apply:
 - No unexplained identifiers. Describe what a thing does in plain English
   first; add the identifier in backticks only if the reader will meet it in
   the code.
-- Define every term and abbreviation at first use (CQ, CDS, NAPI, multiop).
+- Define every term and abbreviation at first use, including each local name
+  you took from the repository.
 - Plain, proper English. No telegraphic fragments, no filler, no hedging
   scattered through sentences (use the *(inferred)* tag instead).
 
 ## Write the explanation
 
 Write in the language of the PR description. Use exactly these sections, in
-this order. All six are always present.
+this order. All six are always present in the Standard and Large tiers.
 
 1. **Concepts you need first** — the layered primer. This is the most
    important section: if the reader understands the concepts, the rest of
    the PR makes sense on its own. Give it real depth.
    - Order the domain concepts from most general to most specific (for
-     example: DNS server → DNS forwarder → default forwarder → how MS DNS
-     stores it → how NIOS represents it), one `###` sub-heading per layer.
+     example: HTTP cache → cache validation → ETag → how the framework
+     generates it → how this repository exposes it), one `###` sub-heading
+     per layer.
    - For each concept, cover three parts, as bold-labelled sub-parts:
      - **The idea:** what it is and how it works, in a few bullets of real
        theory, not a one-line definition. Explain the mechanism (what
@@ -265,14 +303,14 @@ this order. All six are always present.
        (names, IPs, settings). Walk through it step by step (a numbered list
        or a small `text` diagram of the request path), and explain what each
        step shows, so the example teaches rather than just illustrates.
-   - Where a concept has variants (for example conditional vs default
-     forwarders), contrast them in a small table and show one example that
+   - Where a concept has variants (for example strong vs weak ETags),
+     contrast them in a small table and show one example that
      exercises both.
    - Link each layer to the next ("now that you know X, Y is just…") so the
      reader feels the layers build on each other.
    - End with a **glossary table** of the repository's own terms the reader
-     will need (for example: CDS, CQ plugin, upstream, downstream, overlay
-     adapter, NAPI, multiop), each with a one-line meaning.
+     will need (names of modules, settings, and local abbreviations taken
+     from the code), each with a one-line meaning.
 
 2. **The problem in general terms** — the underlying engineering problem,
    explained top-down with no repository code or names.
@@ -309,8 +347,8 @@ this order. All six are always present.
      these as repeating triplets, one capability or problem at a time, never
      as three separate blocks. For each item, in this order:
      1. **What exists today:** what the repository already supports for this
-        item, named plainly (for example: "for MSAD to NIOS DNS sync, CDS
-        already syncs two object types: zones and records").
+        item, named plainly (for example: "the sync job already copies two
+        object types: users and orders").
      2. **What was missing:** what could not be done before, and what a user
         or operator would have noticed.
      3. **What this PR adds:** immediately after, the new piece that closes
@@ -336,8 +374,8 @@ this order. All six are always present.
 
 5. **Before and after** — one realistic sample, in clearly separate parts.
    - **The sample:** introduce the scenario, then a table explaining every
-     field of the input data (for example, each column of the CQ row: a row
-     that the CloudQuery plugin wrote into a Postgres table), and where the
+     field of the input data (for example, each column of the input row or
+     each key of the request body), and where the
      data ends up.
    - **Before this PR:** its own `###` sub-heading, bullets, and a code block
      showing the resulting state.
@@ -345,7 +383,7 @@ this order. All six are always present.
      for the request sent and the resulting state.
    - **Scenarios:** a table of the important variants (for example: list
      changed, only order changed, row removed), with columns for what
-     changes upstream and what CDS does.
+     changes in the input and what the code now does.
    - Prefer real output when it is cheap and has no side effects; say when
      it is real, and tag constructed samples *(constructed from the code)*.
 
